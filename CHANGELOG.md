@@ -3,6 +3,12 @@
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.6] (2026-11-30)
+
+### Changed
+
+- **mimalloc is the global allocator.** It is faster than musl's allocator under concurrent load and returns freed memory to the system.
+
 ## [1.1.5] (2026-10-23)
 
 ### Security
