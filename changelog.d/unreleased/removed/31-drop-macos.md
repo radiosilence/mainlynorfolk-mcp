@@ -1,0 +1,1 @@
+- **macOS release binaries.** The project only runs on Linux, so releases ship the Linux tarballs and the container image, and CI no longer runs on macOS.
