@@ -3,6 +3,20 @@
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.7] (2026-12-05)
+
+### Security
+
+- **TLS prefers post-quantum key exchange.** rustls moves to 0.23.48, which always offers the hybrid X25519MLKEM768 group first, so a TLS session with a server that supports it cannot be decrypted later by a quantum computer.
+
+### Removed
+
+- **macOS release binaries.** The project only runs on Linux, so releases ship the Linux tarballs and the container image, and CI no longer runs on macOS.
+
+### Internal
+
+- **Cargo dependencies updated.** `cargo update` moves 85 crate(s) to their newest releases: `allocator-api2`, `anstream`, `anstyle`, `anstyle-parse`, `anstyle-query`, `anstyle-wincon`, `anyhow`, `ar_archive_writer`, `async-compression`, `bumpalo`, `bytes`, `cc`, `clap`, `clap_builder`, `clap_complete`, `clap_derive`, `clap_lex`, `colorchoice`, `compression-codecs`, `const-oid`, `crc32fast`, `errno`, `find-msvc-tools`, `flate2`, `form_urlencoded`, `futures-lite`, `h2`, `hashbrown`, `http`, `hyper`, `ipnet`, `itoa`, `jiff`, `jiff-core`, `jiff-static`, `mime`, `mio`, `object`, `pest`, `pest_derive`, `pest_generator`, `pest_meta`, `pest_stack_guard`, `pin-project-lite`, `polling`, `portable-atomic`, `portable-atomic-util`, `psm`, `rand`, `rand_pcg`, `regex`, `regex-automata`, `regex-syntax`, `rmcp`, `rmcp-macros`, `rustc-hash`, `rustls`, `rustls-pki-types`, `rustls-webpki`, `sha2`, `smallvec`, `syn`, `toml_datetime`, `toml_edit`, `toml_parser`, `ucd-trie`, `unicode-general-category`, `unicode-normalization`, `url`, `uuid`, `walkdir`, `webpki-root-certs`, `windows-link`, `windows-sys`, `winnow`, `zeroize`, `zlib-rs`.
+
 ## [1.1.6] (2026-11-30)
 
 ### Changed
