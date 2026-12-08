@@ -24,6 +24,7 @@ order it was cut in.
     changelog.py --release V  move the unreleased fragments to V, dated today
                               (or --date), then write
     changelog.py --stdout     print it instead of writing it
+    changelog.py --unreleased print the unreleased sections; exit 1 if there are none
 """
 
 import argparse
@@ -138,6 +139,19 @@ def release(directory, unreleased):
     return date, (read(intro, False) if intro.exists() else None), sections
 
 
+
+def unreleased_text(fragments):
+    """The unreleased intro and sections as the changelog writes them, without
+    the version heading; empty when nothing is waiting."""
+    if not (fragments / "unreleased").is_dir():
+        return ""
+    _, intro, sections = release(fragments / "unreleased", True)
+    out = intro or ""
+    for heading, chunks in sections:
+        out += ("\n" if out else "") + f"### {heading}\n\n" + "".join(chunks)
+    return out
+
+
 def render(fragments):
     versions = sorted(
         (p for p in fragments.iterdir() if p.is_dir() and VERSION.match(p.name)),
@@ -203,11 +217,21 @@ def main():
     action.add_argument("--check", action="store_true")
     action.add_argument("--lint", action="store_true")
     action.add_argument("--stdout", action="store_true")
+    action.add_argument("--unreleased", action="store_true")
     action.add_argument("--release", metavar="VERSION")
     parser.add_argument("--date", default=datetime.date.today().isoformat(), help="the release's date, with --release")
     parser.add_argument("--root", type=Path, default=ROOT, help=argparse.SUPPRESS)
     args = parser.parse_args()
     fragments, changelog = args.root / "changelog.d", args.root / "CHANGELOG.md"
+    if args.unreleased:
+        try:
+            text = unreleased_text(fragments)
+        except Malformed as e:
+            sys.exit(f"changelog: {e}")
+        if not text:
+            sys.exit("changelog: nothing to release")
+        sys.stdout.write(text)
+        return
     try:
         if args.release:
             cut(fragments, args.release, args.date)

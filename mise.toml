@@ -1,3 +1,10 @@
 [tools]
 "aqua:rhysd/actionlint" = "1.7.12"
 "aqua:koalaman/shellcheck" = "0.11.0"
+
+# Shared with radiosilence's other repositories, from radiosilence/repo-tools at
+# a pinned commit.
+[tasks.unreleased]
+file = "https://raw.githubusercontent.com/radiosilence/repo-tools/27fd27f74bee275ab43a87316dcc5c34855fe5c4/tasks/unreleased"
+[tasks.release]
+file = "https://raw.githubusercontent.com/radiosilence/repo-tools/27fd27f74bee275ab43a87316dcc5c34855fe5c4/tasks/release"
