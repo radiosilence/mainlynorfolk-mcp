@@ -137,6 +137,10 @@ jobs:
             fi
           fi
           touches() { printf '%s\n' "$files" | grep -E "$1" | grep -qvE '\.md$'; }
+          # A workflow change counts for every job on main, and on a pull request
+          # only for the workflow lint: a full run for every CI edit buys nothing
+          # main's own run does not catch.
+          github='|^\.github/'; [ "${{ github.event_name }}" != pull_request ] || github=
           if [ "$state" != "OPEN" ]; then
             echo "pull request #$PR is no longer open -- skipping everything"
             rust=false docker=false workflows=false release=false
@@ -147,11 +151,11 @@ jobs:
             # Anything cargo compiles or that decides how, and the formatter's
             # and linter's settings. The parser tests read tests/fixtures/
             # with include_str!.
-            touches '^src/|^tests/|^templates/|^build\.rs$|^Cargo\.(toml|lock)$|^\.cargo/|^rust-toolchain|^\.?(rustfmt|clippy)\.toml$|^\.github/' || rust=false
+            touches '^src/|^tests/|^templates/|^build\.rs$|^Cargo\.(toml|lock)$|^\.cargo/|^rust-toolchain|^\.?(rustfmt|clippy)\.toml$'"$github" || rust=false
             # A native input: a dependency, the manifest, a build script or the
             # toolchain (aws-lc-sys is a C build).
             native=false
-            if touches '^Cargo\.(toml|lock)$|^build\.rs$|^\.cargo/|^rust-toolchain|^\.github/'; then
+            if touches '^Cargo\.(toml|lock)$|^build\.rs$|^\.cargo/|^rust-toolchain'"$github"; then
               native=true
             fi
             # The image is the static musl binaries copied into it. The Rust
