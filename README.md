@@ -160,12 +160,12 @@ cargo test --test live_archive -- --ignored --test-threads=1
 ## Changelog and releasing
 
 `CHANGELOG.md` is generated from fragments in `changelog.d/` by
-`scripts/changelog.py`, so concurrent pull requests never conflict on it. Every
+`mise run changelog`, so concurrent pull requests never conflict on it. Every
 change adds one fragment under `changelog.d/unreleased/<section>/`; the format
-is in `changelog.d/README.md`, and `just changelog --stdout` previews the
+is in `changelog.d/README.md`, and `mise run changelog --stdout` previews the
 result.
 
-`just release patch|minor|major` (or an exact `X.Y.Z`) branches `release-vX.Y.Z`
+`mise run release patch|minor|major` (or an exact `X.Y.Z`) branches `release-vX.Y.Z`
 from main, bumps `Cargo.toml` and `Cargo.lock`, turns the unreleased fragments
 into the dated release and opens the release PR with that section as its body.
 Merging it is the release: CI sees the version change and publishes, as below.
