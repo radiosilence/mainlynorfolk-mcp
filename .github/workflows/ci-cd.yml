@@ -111,7 +111,7 @@ jobs:
           fi
           # Whether this run releases, the one answer every release job reads,
           # worked out apart from the diff. A pull request: a release PR
-          # (branch `release-v*`, or a version change), which runs everything
+          # (branch `release-v*`, or a version change), which runs every check
           # and publishes nothing. On main: a push whose commit changes the
           # version (against HEAD^1, not the diff base, so a push landing
           # while a release runs cannot release it again), or a manual run,
@@ -152,26 +152,25 @@ jobs:
             # and linter's settings. The parser tests read tests/fixtures/
             # with include_str!.
             touches '^src/|^tests/|^templates/|^build\.rs$|^Cargo\.(toml|lock)$|^\.cargo/|^rust-toolchain|^\.?(rustfmt|clippy)\.toml$'"$github" || rust=false
-            # A native input: a dependency, the manifest, a build script or the
-            # toolchain (aws-lc-sys is a C build).
-            native=false
-            if touches '^Cargo\.(toml|lock)$|^build\.rs$|^\.cargo/|^rust-toolchain'"$github"; then
-              native=true
-            fi
-            # The image is the static musl binaries copied into it. The Rust
-            # jobs already check the code, so a pull request builds them and
-            # the image only when the Dockerfile or a native input changed;
-            # main whenever what they contain did, since CD ships them.
-            if [ "$EVENT" = "pull_request" ] || [ "$rust" = false ]; then
-              [ "$native" = true ] || touches '^Dockerfile$' || docker=false
+            # The image is the static musl binaries copied into it: built
+            # whenever what they contain or the Dockerfile changed, since CD
+            # ships them.
+            if [ "$rust" = false ]; then
+              touches '^Dockerfile$'"$github" || docker=false
             fi
           fi
-          # A release PR runs everything; a release ships the image.
+          # A release PR runs every check; a release ships the image.
           if [ "$release" = true ]; then
             docker=true
             if [ "$EVENT" = "pull_request" ]; then
               rust=true
             fi
+          fi
+          # A pull request is for review and main is where a change is tested:
+          # a pull request runs the checks on Linux and builds nothing. What
+          # breaks only in a build is found on main and fixed forward.
+          if [ "$EVENT" = "pull_request" ]; then
+            docker=false
           fi
           {
             echo "rust=$rust"
@@ -328,11 +327,11 @@ jobs:
           path: ${{ matrix.name }}.tar.gz
           retention-days: ${{ github.event_name != 'pull_request' && needs.changes.outputs.release == 'true' && 90 || 7 }}
 
-  # The binaries above in the image, for both architectures. A pull request
-  # builds it to prove it builds. Main pushes it under the commit, in parallel
-  # with the checks: nothing deploys a commit tag, and CD moves `main`, and a
-  # release's version tags and `latest`, onto it only once `Checks` has passed.
-  # The Dockerfile only copies files, so no emulation and no layer cache.
+  # The binaries above in the image, for both architectures. Main pushes it
+  # under the commit, in parallel with the checks: nothing deploys a commit
+  # tag, and CD moves `main`, and a release's version tags and `latest`, onto
+  # it only once `Checks` has passed. The Dockerfile only copies files, so no
+  # emulation and no layer cache.
   container:
     name: Container image
     runs-on: ubuntu-latest
