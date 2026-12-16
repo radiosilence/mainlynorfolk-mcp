@@ -179,7 +179,7 @@ Most jobs run only when the change touches their domain, so a skipped job is exp
 
 - `rust`: `src/`, `tests/`, `templates/`, the manifest and lockfile, `.cargo/`, the toolchain, rustfmt and clippy settings. Runs `Format` and `Linux` (clippy and the tests).
 - `workflows`: `.github/workflows/` or `.github/actions/`. Runs `Actionlint`.
-- `docker`: the `Dockerfile` or a native input on a pull request; on main any `rust` change, since CD ships the binaries. Runs the musl builds and the image.
+- `docker`: the `Dockerfile` or any `rust` change, since CD ships the binaries. Runs the musl builds and the image, on main only: a pull request builds nothing.
 
 To add a domain, add its output to `changes` with an allowlist of paths, gate its jobs with a job-level `if:`, and add them to the `needs:` of `checks`.
 
