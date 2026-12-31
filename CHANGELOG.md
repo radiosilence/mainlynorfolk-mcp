@@ -3,6 +3,17 @@
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.9] (2026-12-31)
+
+### Internal
+
+- **Shared release tasks.** `changelog`, `release` and a new `unreleased` (what is waiting to be released; exit 1 when nothing is) come from radiosilence/repo-tools at a pinned commit, in place of copies that had drifted.
+- **Shared tasks from repo-tools' main.** `changelog`, `unreleased`, `release`, `fmt`, `audit` and `setup:hooks` come from radiosilence/repo-tools as a whole directory, so new shared tasks arrive without a change here; a task of the same name here still wins.
+- **Pull requests run the checks on Linux and build nothing.** A PR no longer builds the static binaries or the image, which main builds whenever the code or the `Dockerfile` changes.
+- **Dependencies are updated.** Every crate moves to its newest compatible release that is at least three days old. `cargo audit` now runs on every push to `main`, and a release waits for it.
+- **Cargo dependencies updated.** `tokio`.
+- **Cargo dependencies updated.** `scraper`.
+
 ## [1.1.8] (2026-12-08)
 
 ### Internal
